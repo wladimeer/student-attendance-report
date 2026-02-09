@@ -24,7 +24,7 @@ def main():
             elif isinstance(command, PresenceCommand):
                 service.register_presence(command.presence)
 
-    report = generate_report(list(service.students.values()))
+    report = generate_report(service.get_students())
 
     for line in report:
         print(line)

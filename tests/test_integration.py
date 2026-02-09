@@ -23,7 +23,7 @@ def test_full_flow_from_input_to_output():
         elif isinstance(command, PresenceCommand):
             service.register_presence(command.presence)
 
-    report = generate_report(list(service.students.values()))
+    report = generate_report(service.get_students())
 
     assert report == [
         "Marco: 142 minutes in 2 days",

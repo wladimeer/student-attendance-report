@@ -13,8 +13,11 @@ def test_register_student_and_presence():
     presence = Presence(student_name, 1, "09:00", "09:10", "R1")
     service.register_presence(presence)
 
-    student = service.students[student_name]
+    students = service.get_students()
+    assert len(students) == 1
 
+    student = students[0]
+    assert student.name == student_name
     assert student.total_minutes == 10
     assert len(student.days_attended) == 1
 
@@ -30,7 +33,8 @@ def test_presence_for_unknown_student_is_ignored():
     presence = Presence(student_name, 1, "09:00", "09:10", "R1")
     service.register_presence(presence)
 
-    assert student_name not in service.students
+    students = service.get_students()
+    assert students == []
 
 
 def test_ignore_short_presence_for_existing_student():
@@ -42,8 +46,11 @@ def test_ignore_short_presence_for_existing_student():
     presence = Presence(student_name, 1, "09:00", "09:03", "R1")
     service.register_presence(presence)
 
-    student = service.students[student_name]
+    students = service.get_students()
+    assert len(students) == 1
 
+    student = students[0]
+    assert student.name == student_name
     assert student.total_minutes == 0
     assert len(student.days_attended) == 0
 
@@ -63,7 +70,10 @@ def test_multiple_presences_same_day_count_day_once():
     service.register_presence(presence_1)
     service.register_presence(presence_2)
 
-    student = service.students[student_name]
+    students = service.get_students()
+    assert len(students) == 1
 
+    student = students[0]
+    assert student.name == student_name
     assert student.total_minutes == 120
     assert len(student.days_attended) == 1

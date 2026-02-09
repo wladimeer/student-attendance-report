@@ -7,14 +7,17 @@ MIN_VALID_MINUTES = 5
 
 class AttendanceService:
     def __init__(self):
-        self.students: dict[str, Student] = {}
+        self._students: dict[str, Student] = {}
 
-    def register_student(self, name: str):
-        if name not in self.students:
-            self.students[name] = Student(name)
+    def get_students(self) -> list[Student]:
+        return list(self._students.values())
 
-    def register_presence(self, presence: Presence):
-        if presence.student_name not in self.students:
+    def register_student(self, name: str) -> None:
+        if name not in self._students:
+            self._students[name] = Student(name)
+
+    def register_presence(self, presence: Presence) -> None:
+        if presence.student_name not in self._students:
             return
 
         minutes = calculate_minutes(presence.start, presence.end)
@@ -22,5 +25,5 @@ class AttendanceService:
         if minutes < MIN_VALID_MINUTES:
             return
 
-        student = self.students[presence.student_name]
+        student = self._students[presence.student_name]
         student.add_presence(presence.day, minutes)
