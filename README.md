@@ -86,6 +86,20 @@ Esta decisión evita que la lógica de negocio quede dispersa entre el parser, l
 
 ---
 
+### Encapsulación del estado del servicio
+
+El estado interno del servicio (`students`) se mantiene como un atributo privado
+por convención y se expone únicamente a través de métodos de lectura. Esto evita
+acoplar a los consumidores a la estructura interna del servicio y facilita
+cambios futuros (por ejemplo, persistencia o cache) sin afectar el resto del
+sistema.
+
+Los tests y el punto de entrada (`main`) interactúan exclusivamente a través de
+la API pública del servicio, reforzando la separación entre comportamiento
+observable e implementación interna.
+
+---
+
 ### Registro explícito de estudiantes
 
 Se decidió **no auto-registrar estudiantes** cuando se recibe una presencia de un estudiante no declarado previamente.
@@ -114,9 +128,19 @@ Estas reglas se delegan explícitamente al servicio de dominio. Esta separación
 
 ### Cálculo de minutos
 
-La función `calculate_minutes` calcula la diferencia entre dos horas y **acepta casos límite** como `start == end`, devolviendo `0` minutos.
+La función `calculate_minutes` calcula la diferencia entre dos horas y **acepta casos límite**
+como `start == end`, devolviendo `0` minutos.
 
-Este comportamiento no es incorrecto, ya que la regla de descarte de presencias menores a 5 minutos se aplica posteriormente en el servicio de dominio. Se prefirió mantener esta función simple y reutilizable, delegando las reglas de negocio al nivel correspondiente.
+Este comportamiento es intencional: `calculate_minutes` es una utilidad pura de bajo
+nivel y no contiene reglas de negocio. Las validaciones de dominio (por ejemplo, el
+descarte de presencias con duración menor a 5 minutos o rangos inválidos) se aplican
+en capas superiores del sistema.
+
+Este enfoque permite mantener la función simple, reutilizable y fácilmente testeable
+de forma aislada.
+
+Se utilizó inicialmente una constante explícita para evitar números mágicos, aunque
+en este contexto podría omitirse sin afectar la claridad del código.
 
 ---
 
